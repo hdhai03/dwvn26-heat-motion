@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rewind 2026 — heat map motion study</title>
+<style>
+@font-face { font-family: "Dinh Tuong"; src: url("https://www.dwvn26.com/fonts/DinhTuong-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+:root { --u: calc(100vw / 1024); --U: calc(100vw / 1920); --bg: #f2f1ed; --fg: #0a0a0a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #020202; height: 100%; overflow: hidden; }
+body { font-family: "Dinh Tuong", "Helvetica Neue", Arial, sans-serif; font-weight: 700; text-transform: uppercase; color: var(--fg); -webkit-font-smoothing: antialiased; }
+body.ready { overflow-y: auto; background: var(--bg); }
+.trim { text-box: trim-both cap alphabetic; }
+
+/* ---------------- HOME ---------------- */
+#homeLayer { position: relative; width: 100vw; height: calc(var(--u) * 768); overflow: hidden; background: var(--bg); }
+.home { position: absolute; inset: 0; background: var(--bg); }
+.home.thermal { pointer-events: none; filter: url(#thermalInv);
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--r, -40) * 1%), #000 calc(var(--r, -40) * 1% + 30%));
+          mask-image: linear-gradient(to top, transparent calc(var(--r, -40) * 1%), #000 calc(var(--r, -40) * 1% + 30%)); }
+.a { position: absolute; white-space: nowrap; line-height: 1; }
+.bar { position: absolute; inset: 0; color: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 5; }
+.bar .muted { color: #8a8a8a; }
+.title { position: absolute; inset: 0; font-size: calc(var(--u) * 59.93); filter: url(#goo); }
+.title span { position: absolute; white-space: nowrap; line-height: 1; text-box: trim-both cap alphabetic; }
+.mark { position: absolute; left: calc(var(--u) * 16); top: calc(var(--u) * 281); width: calc(var(--u) * 32); height: calc(var(--u) * 32); background: var(--fg); }
+.mark::after { content: ""; position: absolute; inset: calc(var(--u) * 2); border-radius: 50%; background: var(--bg); }
+.grey { color: #8c8c8c; }
+.small { font-size: calc(var(--u) * 11); line-height: calc(var(--u) * 9.68); }
+.cta { position: absolute; top: calc(var(--u) * 346); width: calc(var(--u) * 320); height: calc(var(--u) * 64); overflow: hidden; color: #0d0038; }
+.cta--make { left: calc(var(--u) * 348); background-color: #ff5abe; background-image:
+  radial-gradient(38% 90% at 18% 70%, #ffe464 0%, rgba(255,228,100,0) 70%),
+  radial-gradient(40% 110% at 42% 20%, #ff9628 0%, rgba(255,150,40,0) 72%),
+  radial-gradient(45% 120% at 70% 85%, #ff323c 0%, rgba(255,50,60,0) 70%),
+  radial-gradient(40% 100% at 92% 30%, #ff96e1 0%, rgba(255,150,225,0) 75%),
+  linear-gradient(100deg, #ffe464 0%, #ff9628 30%, #ff5abe 65%, #ff96e1 100%); }
+.cta--tpl { left: calc(var(--u) * 672); background-color: #78d7ff; background-image:
+  radial-gradient(22% 70% at 4% 20%, #ffe464 0%, rgba(255,228,100,0) 75%),
+  radial-gradient(45% 120% at 30% 90%, #b4ecff 0%, rgba(180,236,255,0) 72%),
+  radial-gradient(45% 120% at 72% 15%, #2878f5 0%, rgba(40,120,245,0) 70%),
+  radial-gradient(30% 90% at 97% 95%, #7f9bff 0%, rgba(127,155,255,0) 75%),
+  linear-gradient(100deg, #b4ecff 0%, #78d7ff 35%, #4f8ff7 72%, #5f86ff 100%); }
+.cta__ring { position: absolute; inset: 0; border: 2px solid #ffe464; filter: blur(6px); }
+.cta__lbl { position: absolute; white-space: nowrap; top: calc(var(--u) * 27); font-size: calc(var(--u) * 14); transform: translateX(-50%); }
+.cta__ico { position: absolute; left: calc(var(--u) * 4); top: calc(var(--u) * 4); width: calc(var(--u) * 56); height: calc(var(--u) * 56); background: #f8fde8; display: grid; place-items: center; }
+.cta__ico img { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+.line { position: absolute; left: calc(var(--u) * 16); top: calc(var(--u) * 434); width: calc(var(--u) * 977); height: 1px; background: var(--fg); transform-origin: 0 50%; }
+.dots { position: absolute; top: calc(var(--u) * 450); width: calc(var(--u) * 38); height: calc(var(--u) * 16); opacity: .4; }
+.dots i { position: absolute; top: 0; width: calc(var(--u) * 16); height: calc(var(--u) * 16); border-radius: 50%; background: var(--fg); }
+.dots i + i { left: calc(var(--u) * 22); }
+.row { position: absolute; left: 0; width: 100%; height: calc(var(--u) * 110); }
+.track { position: absolute; left: 0; top: 0; will-change: transform; }
+.player { position: absolute; top: 0; width: calc(var(--u) * 165); }
+.tile { position: absolute; top: 0; width: calc(var(--u) * 80); height: calc(var(--u) * 80); overflow: hidden; }
+.tile img { position: absolute; display: block; }
+.tile img.cover { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pname { position: absolute; top: calc(var(--u) * 88); font-size: calc(var(--u) * 13); text-transform: none; white-space: nowrap; }
+.pname .no { opacity: .4; }
+.pname .nm { position: absolute; left: calc(var(--u) * 24); top: 0; }
+
+/* ---------------- LOADER ---------------- */
+#loaderWrap { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+#loader { position: absolute; inset: 0; background: #020202; color: #fff; font-size: max(16px, calc(var(--U) * 32)); line-height: normal;
+  -webkit-mask-image: linear-gradient(to top, transparent calc(var(--w, -20) * 1% - 12%), #000 calc(var(--w, -20) * 1% + 12%));
+          mask-image: linear-gradient(to top, transparent calc(var(--w, -20) * 1% - 12%), #000 calc(var(--w, -20) * 1% + 12%)); }
+#loader p { position: absolute; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; gap: calc(var(--U) * 3); white-space: nowrap; }
+#loader p > span { display: block; text-box: trim-both cap alphabetic; }
+.ld__logo { left: max(12px, calc(var(--U) * 16)); }
+.ld__logo > span:first-child { display: flex; gap: calc(var(--U) * 10); }
+.ld__state { right: max(12px, calc(var(--U) * 16)); align-items: flex-end; }
+.ld__26 { position: absolute; left: 50%; top: 50%; width: max(160px, calc(var(--U) * 300)); aspect-ratio: 300.216 / 247.857; translate: calc(-50% - var(--U) * 5.9) -50%; }
+.heat26 { position: absolute; inset: 0;
+  -webkit-mask: url("https://www.dwvn26.com/assets/loading/26-lit.svg") center / 100% 100% no-repeat; mask: url("https://www.dwvn26.com/assets/loading/26-lit.svg") center / 100% 100% no-repeat;
+  background: linear-gradient(to bottom, #2414a6 0%, #3a1fd6 30%, #7a28d4 42%, #e0365a 50%, #ff7a1f 57%, #ffa21f 66%, #ffd877 80%, #ffb53a 92%, #ff8a1a 100%);
+  background-size: 100% 300%; background-position: 50% calc(var(--p, 0) * 100%); }
+.heat26.core { filter: blur(calc(var(--U) * 4)); opacity: .9; mix-blend-mode: screen; background-position: 50% calc(min(1, var(--p, 0) * 1.08) * 100%); }
+#band { position: absolute; left: -10%; width: 120%; height: 70vh; top: 0; opacity: 0;
+  background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, #fff 50%, rgba(255,255,255,0) 100%); }
+.credit { position: fixed; right: 12px; bottom: 12px; z-index: 200; font: 700 11px/1.3 "Helvetica Neue", Arial, sans-serif; text-transform: none; color: #8c8c8c; background: rgba(242,241,237,.85); padding: 6px 9px; border-radius: 4px; }
+.credit a { color: #0a0a0a; }
+</style>
+</head>
+<body>
+
+<!-- SVG filters: heat haze, thermal gradient map (CC Toner palette), goo melt -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="loaderFx" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0045" numOctaves="2" seed="7" result="n"/>
+      <feOffset id="lOff" in="n" dx="0" dy="0" result="no"/>
+      <feDisplacementMap id="lDisp" in="SourceGraphic" in2="no" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur id="lBlur" in="d" stdDeviation="0" result="b"/>
+      <feColorMatrix in="b" type="matrix" values=".2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  0 0 0 1 0" result="l"/>
+      <feComponentTransfer in="l" result="t">
+        <feFuncR type="table" tableValues="0.027 0.227 0.878 1 1"/>
+        <feFuncG type="table" tableValues="0.012 0.122 0.212 0.635 0.941"/>
+        <feFuncB type="table" tableValues="0.110 0.839 0.353 0.122 0.690"/>
+      </feComponentTransfer>
+      <feComposite id="lMix" in="t" in2="b" operator="arithmetic" k1="0" k2="0" k3="1" k4="0"/>
+    </filter>
+    <filter id="homeHaze" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0045" numOctaves="2" seed="7" result="n"/>
+      <feOffset id="hOff" in="n" dx="0" dy="0" result="no"/>
+      <feDisplacementMap id="hDisp" in="SourceGraphic" in2="no" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur id="hBlur" in="d" stdDeviation="0"/>
+    </filter>
+    <filter id="thermalInv" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="-.2126 -.7152 -.0722 0 1  -.2126 -.7152 -.0722 0 1  -.2126 -.7152 -.0722 0 1  0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.027 0.227 0.878 1 1"/>
+        <feFuncG type="table" tableValues="0.012 0.122 0.212 0.635 0.941"/>
+        <feFuncB type="table" tableValues="0.110 0.839 0.353 0.122 0.690"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="goo" x="-10%" y="-30%" width="120%" height="160%">
+      <feGaussianBlur id="gBlur" in="SourceGraphic" stdDeviation="0" result="b"/>
+      <feColorMatrix id="gThr" in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+    </filter>
+  </defs>
+</svg>
+
+<p class="credit">Motion study (unofficial) · design &amp; assets: <a href="https://www.dwvn26.com" target="_blank" rel="noopener">dwvn26.com</a> · <a href="#" onclick="location.reload();return false">replay</a></p>
+
+<div id="homeLayer"><div class="home" id="homeNormal"></div></div>
+
+<div id="loaderWrap">
+  <div id="loader">
+    <p class="ld__logo"><span><span>Design</span><span>©26</span></span><span>Wrapped</span></p>
+    <div class="ld__26" id="ld26"><div class="heat26"></div><div class="heat26 core"></div></div>
+    <p class="ld__state"><span>Loading</span><span id="pct">0%</span></p>
+  </div>
+  <div id="band"></div>
+</div>
+
+<script src="gsap.min.js"></script>
+<script>
+(() => {
+  /* ---------- data ---------- */
+  const P = [["Dung Pham",100,150.04,0,-5.64,"#094421"],["Chien Pham",431.58,575.44,-168.68,-340.24,"#fb167d"],["Duc Hai",117.54,156.73,-17.54,-21.66,"#eb3919"],["Joe Nguyen",0,0,0,0,"#3de681"],["Nhat Hoang",180.7,180.7,-40.35,-31.26,"#f51f41"],["Duong Vu",131.58,131.2,-21.53,-8.5,"#d9b674"],["Hoang Le",0,0,0,0,"#71543e"],["Linh Manh",174.15,232.2,-32.77,-33.56,"#bf38c3"],["Thanh Dang",0,0,0,0,"#f90101"],["Duc Minh",156.14,156.14,-28.07,-37.32,"#4186e5"],["Tuan Trung",0,0,0,0,"#70dd9c"],["Vy Tran",112.28,168.46,-6.14,-19.68,"#60fb01"],
+    ["Biw Tran",0,0,0,0,"#912525"],["Khoi Nguyen",149.12,149.12,-24.82,-10.5,"#ebedbe"],["Duong Nguyen",0,0,0,0,"#ee94ca"],["Khanh Hoa",116.59,116.35,-4.9,-13.27,"#f0efeb"],["Dung Bu",178.07,267.56,-32.82,-25.13,"#484848"],["Hong Son",114.04,142.58,-5.33,-21.29,"#795a00"],["Thong Hoang",131.24,131.24,-15.62,-20.72,"#9448f0"],["Limbo Nguyen",0,0,0,0,"#b9b9b9"],["Phuoc Sang",0,0,0,0,"#42433e"],["Gia Bao",0,0,0,0,"#6b7a99"],["Phi Hung",0,0,0,0,"#2a2a2a"],["Hoang Cuong",0,0,0,0,"#1fb38a"]];
+  const id2 = n => String(n).padStart(2, "0");
+  const U = v => `calc(var(--u) * ${v})`;
+
+  /* ---------- build the homepage (once), then clone it for the thermal pass ---------- */
+  const home = document.getElementById("homeNormal");
+  const t = (x, y, html, size, extra = "") => `<span class="a trim ${extra}" style="left:${U(x)};top:${U(y)};font-size:${U(size)}">${html}</span>`;
+  const tr = (r, y, html, size, extra = "") => `<span class="a trim ${extra}" style="right:${U(1024 - r)};top:${U(y)};font-size:${U(size)}">${html}</span>`;
+  let h = "";
+  h += `<div class="mark"></div>`;
+  h += tr(993, 281, `<span class="grey">List</span>&nbsp; <span style="color:#bdbdbd">|</span> &nbsp;Grid`, 14, "static");
+  h += `<div class="title" data-title><span style="left:${U(16)};top:${U(110)}">Rewind</span><span style="left:${U(16)};top:${U(155)}">Vietnam Design</span><span style="left:${U(16)};top:${U(200)}">Wrapped</span><span style="left:${U(166)};top:${U(245)}">©2026</span></div>`;
+  h += `<div class="a small grey" data-note style="left:${U(382)};top:${U(344)}"><span class="trim" style="display:block">Thank you for<br>a year of growing,<br>and to each of us<br>for always believing<br><br><br>in ourselves</span></div>`;
+  h += `<div class="a small grey" data-note style="left:${U(751)};top:${U(392)}"><span class="trim" style="display:block">Made.by<br>kaixamingg.patreon</span></div>`;
+  h += `<div class="cta cta--make" data-cta><div class="cta__ring"></div><span class="cta__ico" data-ctain><img src="https://www.dwvn26.com/assets/cta/plus-dots.svg" alt=""></span><span class="cta__lbl trim" data-ctain style="left:${U(181.5)}">Create your own wrapped</span></div>`;
+  h += `<div class="cta cta--tpl" data-cta><span class="cta__lbl trim" data-ctain style="left:${U(160.5)}">Get the #DWVN Figma template</span></div>`;
+  h += `<div class="line" data-line></div>`;
+  h += `<div class="dots" data-dots style="left:${U(16)}"><i></i><i></i></div><div class="dots" data-dots style="left:${U(955)}"><i></i><i></i></div>`;
+  [0, 1].forEach(r => {
+    let row = `<div class="row" style="top:${U(r ? 614 : 485)}"><div class="track" data-track="${r}">`;
+    for (let k = 0; k < 24; k++) {
+      const i = r * 12 + (k % 12), p = P[i], n = id2(i + 1);
+      const crop = p[1] ? `style="width:${p[1]}%;height:${p[2]}%;left:${p[3]}%;top:${p[4]}%"` : `class="cover"`;
+      row += `<div class="player" data-player style="left:${U(k * 171)}">
+        <div class="tile" style="left:0"><img class="cover" src="https://www.dwvn26.com/assets/v2/p${n}-card.jpg" alt=""></div>
+        <div class="tile" style="left:${U(85)};background:${p[5]}"><img ${crop} src="https://www.dwvn26.com/assets/v2/p${n}-photo.jpg" alt=""></div>
+        <p class="pname trim"><span class="no">${n}</span><span class="nm">${p[0]}</span></p></div>`;
+    }
+    h += row + `</div></div>`;
+  });
+  h += `<div class="bar">
+    ${t(16, 16, "Design", 26, "bt")}${t(108, 16, "©26", 26, "bt")}${t(16, 37, "Wrapped", 26, "bt")}
+    <div class="a bt" style="left:${U(382)};top:${U(16)};font-size:${U(26)}"><span class="trim" style="display:block"><span class="muted">Now:</span>&nbsp; 24</span><span class="trim" style="display:block;margin-top:${U(2)}">Players</span></div>
+    ${t(622, 16, `Light <span class="muted">&nbsp;|&nbsp; Dark</span>`, 14, "bt")}
+    <span class="bt" style="display:none"></span>
+    ${tr(993, 16, "Gallery", 26, "bt")}${tr(993, 38, "About", 26, "bt")}${tr(993, 60, "Submit", 26, "bt")}</div>`;
+  home.innerHTML = h;
+  const thermal = home.cloneNode(true); thermal.id = "homeThermal"; thermal.classList.add("thermal"); thermal.setAttribute("aria-hidden", "true");
+  document.getElementById("homeLayer").appendChild(thermal);
+  const copies = [home, thermal];
+
+  /* ---------- loader: same logic as the site (min 2 s, eased toward what has really loaded) ---------- */
+  const pct = document.getElementById("pct"), ld26 = document.getElementById("ld26");
+  const t0 = performance.now(), MIN = 2000, MAX = 12000;
+  let shown = 0, loaded = false, fonts = false, done = false;
+  addEventListener("load", () => (loaded = true));
+  (document.fonts?.ready || Promise.resolve()).then(() => (fonts = true));
+  const real = () => { const imgs = [...home.querySelectorAll("img")]; return (imgs.filter(i => i.complete).length + fonts + loaded) / (imgs.length + 2); };
+  const mixCol = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  (function tick() {
+    if (done) return;
+    const tt = performance.now() - t0, r = real();
+    let target = Math.min(r >= 1 ? 1 : Math.min(r, .97), tt / MIN); if (tt > MAX) target = 1;
+    shown += (Math.max(target, shown) - shown) * .08;
+    if (target >= 1 && shown > .995) shown = 1;
+    ld26.style.setProperty("--p", shown.toFixed(4));
+    pct.textContent = Math.round(shown * 100) + "%";
+    const c = mixCol([58, 31, 214], [255, 140, 40], Math.min(1, shown * 1.3));
+    ld26.style.filter = `drop-shadow(0 0 ${6 + shown * 18}px rgba(${c},${.55 + shown * .35})) drop-shadow(0 0 ${2 + shown * 4}px rgba(${c},.8))`;
+    if (shown >= 1) { done = true; setTimeout(transition, 300); return; }
+    requestAnimationFrame(tick);
+  })();
+
+  /* ---------- filter state ---------- */
+  const $ = id => document.getElementById(id);
+  const S = { lBlur: 0, lMix: 0, lHaze: 0, w: -20, band: 0, hBlur: 0, hHaze: 0, r: -40, gB: 0, gIb: 0, gIw: 1 };
+  let clock0 = 0;
+  const u = () => innerWidth / 1024;
+  function render() {
+    const dy = -(performance.now() - clock0) / 1000 * 70;
+    $("lBlur").setAttribute("stdDeviation", (S.lBlur * u()).toFixed(2));
+    $("lDisp").setAttribute("scale", (S.lHaze * u()).toFixed(2));
+    $("lOff").setAttribute("dy", dy.toFixed(1));
+    $("lMix").setAttribute("k2", S.lMix.toFixed(3)); $("lMix").setAttribute("k3", (1 - S.lMix).toFixed(3));
+    $("hBlur").setAttribute("stdDeviation", (S.hBlur * u()).toFixed(2));
+    $("hDisp").setAttribute("scale", (S.hHaze * u()).toFixed(2));
+    $("hOff").setAttribute("dy", dy.toFixed(1));
+    $("loader").style.setProperty("--w", S.w.toFixed(2));
+    const H = innerHeight, bh = H * .7; $("band").style.transform = `translateY(${(H * (1 - S.w / 100) - bh / 2).toFixed(1)}px)`; $("band").style.opacity = S.band;
+    thermal.style.setProperty("--r", S.r.toFixed(2));
+  }
+  function renderGoo() {
+    $("gBlur").setAttribute("stdDeviation", (S.gB * u()).toFixed(2));
+    const A = 1 / Math.max(.01, S.gIw - S.gIb), B = -S.gIb * A;
+    $("gThr").setAttribute("values", `1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${A.toFixed(3)} ${B.toFixed(3)}`);
+  }
+
+  /* ---------- homepage intro (GSAP, same timings as the site) — run on both copies so they stay in sync ---------- */
+  function intro(root) {
+    const q = s => [...root.querySelectorAll(s)], px = v => v * u();
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+    const IN = (sel, from, dur, stag, at, ease) => tl.fromTo(q(sel), Object.assign({ autoAlpha: 0 }, from), { autoAlpha: 1, x: 0, y: 0, yPercent: 0, scale: 1, duration: dur, stagger: stag, ease: ease || "expo.out" }, at);
+    IN(".bt", { yPercent: -120 }, 1.1, .06, 0);
+    IN("[data-note]", { y: px(24) }, 1.2, .1, .5);
+    tl.fromTo(q("[data-cta]"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 1.1, ease: "expo.inOut", stagger: .12 }, .6);
+    IN("[data-ctain]", { y: px(12) }, .8, .06, 1.05);
+    tl.fromTo(q("[data-line]"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "expo.inOut" }, .1);
+    tl.fromTo(q("[data-dots]"), { autoAlpha: 0, scale: .4 }, { autoAlpha: .4, scale: 1, duration: .6, stagger: .05 }, .6);
+    IN("[data-player]", { y: px(30) }, .9, .03, .55);
+    return tl;
+  }
+  // everything starts hidden until the intro runs
+  copies.forEach(c => gsap.set(c.querySelectorAll(".bt,[data-note],[data-ctain],[data-player],[data-dots]"), { autoAlpha: 0 }));
+  copies.forEach(c => gsap.set(c.querySelectorAll("[data-cta]"), { clipPath: "inset(0 100% 0 0)" }));
+  copies.forEach(c => gsap.set(c.querySelectorAll("[data-line]"), { scaleX: 0 }));
+  Object.assign(S, { gB: 24, gIb: .62, gIw: .66 }); renderGoo();
+
+  /* ---------- marquee: row 1 drifts left, row 2 right (22.8 css px/s @1024) ---------- */
+  const tracks = [0, 1].map(r => copies.map(c => c.querySelector(`[data-track="${r}"]`)));
+  let mq0 = null;
+  gsap.ticker.add(() => {
+    if (mq0 === null) return;
+    const s = (performance.now() - mq0) / 1000, k = u(), loop = 12 * 171 * k;
+    [[-352.62, -1], [-1666.81, 1]].forEach(([x0, dir], r) => {
+      let x = (x0 * k + dir * 22.8 * k * s) % loop; if (x > 0) x -= loop;
+      tracks[r].forEach(el => (el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`));
+    });
+  });
+
+  /* ---------- the heat transition ---------- */
+  function transition() {
+    clock0 = performance.now(); mq0 = clock0;
+    const wrap = $("loaderWrap"), layer = $("homeLayer");
+    wrap.style.filter = "url(#loaderFx)";
+    layer.style.filter = "url(#homeHaze)";
+    Object.assign(S, { hBlur: 18.7, hHaze: 24 }); render();
+    const io = "power2.inOut";
+    const tl = gsap.timeline({ onUpdate: render, onComplete: () => {
+      wrap.remove(); layer.style.filter = "none"; thermal.remove(); document.body.classList.add("ready"); } });
+    // 1) loader melts into heat: haze + blur + thermal colour
+    tl.to(S, { lBlur: 18.7, lHaze: 24, lMix: 1, duration: .42, ease: io }, 0)
+    // 2) a hot band sweeps bottom → top; the loader burns away behind it
+      .to(S, { w: 125, duration: .85, ease: io }, .2)
+      .to(S, { band: .85, duration: .2, ease: "power1.out" }, .1)
+      .to(S, { band: 0, duration: .3, ease: "power1.in" }, .9)
+    // 3) homepage: blurred thermal camera view clears, the heat retreats upward
+      .to(S, { hBlur: 0, duration: 1.25, ease: io }, 1.05)
+      .to(S, { hHaze: 0, duration: 1.15, ease: io }, 1.05)
+      .to(S, { r: 100, duration: 1.35, ease: io }, 1.05)
+      .set(wrap, { autoAlpha: 0 }, 1.2);
+    // homepage intro starts right away, under the heat (as in the AE comp)
+    copies.forEach(c => intro(c));
+    // title goo melt-in: grow .9 → hold .25 → cool .9 (starts at .45)
+    gsap.timeline({ delay: .45, onUpdate: renderGoo })
+      .to(S, { gB: 8.8, gIb: .30, gIw: .42, duration: .9, ease: "power2.out" })
+      .to(S, { gB: 8.8, duration: .25 })
+      .to(S, { gB: 0, gIb: 0, gIw: 1, duration: .9, ease: "power2.out" })
+      .call(() => copies.forEach(c => (c.querySelector("[data-title]").style.filter = "none")));
+  }
+})();
+</script>
+</body>
+</html>
